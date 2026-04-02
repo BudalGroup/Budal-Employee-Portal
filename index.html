@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budal Construction Group — Employee Portal</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1a3566;--navy-dk:#0d1f3c;--navy-md:#24478a;--navy-lt:#3b6dbf;
+  --gold:#c8922a;--gold-lt:#e8a830;--silver:#8a9bb5;
+  --text-lt:#d8e2f0;--text-mu:#8a9bb5;
+  --bg:#f4f6f9;--white:#ffffff;--border:#dde3ed;
+  --success:#22a867;--danger:#d94452;
+  --radius:10px;--shadow:0 2px 8px rgba(0,0,0,0.08);--shadow-lg:0 8px 24px rgba(0,0,0,0.12);
+}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:#333;min-height:100vh}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(150deg,#060f1e 0%,#0d1f3c 40%,#1a3566 80%,#24478a 100%);padding:2rem 1rem;position:relative;overflow:hidden}
+#login-screen::before{content:'';position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;border:60px solid rgba(200,146,42,0.07)}
+#login-screen::after{content:'';position:absolute;bottom:-60px;left:-60px;width:240px;height:240px;border-radius:50%;border:40px solid rgba(255,255,255,0.04)}
+.login-logo{display:flex;align-items:center;background:var(--navy);border-radius:10px;padding:14px 20px;border:1px solid rgba(255,255,255,0.1);margin-bottom:8px;position:relative;overflow:hidden}
+.login-logo::after{content:'';position:absolute;top:0;right:56px;bottom:0;width:3px;background:rgba(255,255,255,0.15);transform:skewX(-8deg)}
+.logo-left{background:var(--navy-md);padding:10px 22px 10px 14px;margin:-14px 14px -14px -20px;clip-path:polygon(0 0,88% 0,100% 100%,0 100%)}
+.logo-budal{font-size:22px;font-weight:800;color:#fff;letter-spacing:1px}
+.logo-est{font-size:9px;color:rgba(255,255,255,0.55);letter-spacing:1.2px;margin-top:2px}
+.logo-cg{font-size:12px;font-weight:700;color:#fff;line-height:1.25;letter-spacing:0.5px}
+.logo-divs{font-size:9px;color:rgba(255,255,255,0.4);line-height:1.7;margin-top:4px;letter-spacing:0.7px}
+.login-tagline{color:rgba(255,255,255,0.3);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:2rem}
+.login-card{background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.12);border-radius:14px;padding:1.75rem;width:100%;max-width:340px}
+.login-card h2{color:var(--text-lt);font-size:15px;font-weight:500;margin-bottom:1.25rem}
+.l-tabs{display:flex;border-radius:7px;overflow:hidden;border:0.5px solid rgba(255,255,255,0.15);margin-bottom:1.25rem}
+.l-tab{flex:1;padding:8px;font-size:12px;cursor:pointer;background:transparent;color:rgba(255,255,255,0.4);border:none;font-family:inherit;transition:all 0.2s}
+.l-tab.active{background:var(--navy-md);color:#fff;font-weight:500}
+.l-note{font-size:11px;color:var(--text-mu);margin-bottom:12px;line-height:1.5}
+.field-group{margin-bottom:13px}
+.field-group label{display:block;font-size:10px;color:var(--text-mu);letter-spacing:0.9px;text-transform:uppercase;margin-bottom:5px}
+.field-group input,.field-group select,.field-group textarea{width:100%;background:rgba(255,255,255,0.08);border:0.5px solid rgba(255,255,255,0.15);border-radius:7px;padding:10px 12px;color:var(--text-lt);font-size:13px;outline:none;font-family:inherit;transition:border-color 0.2s}
+.field-group input::placeholder{color:rgba(255,255,255,0.22)}
+.field-group input:focus,.field-group select:focus{border-color:var(--gold)}
+.login-btn{width:100%;background:var(--gold);color:#fff;border:none;border-radius:7px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.2s}
+.login-btn:hover{background:var(--gold-lt)}
+.login-err{color:#f99;font-size:11px;margin-top:9px;text-align:center;display:none}
+
+/* PORTAL */
+#portal{display:none;flex-direction:column;min-height:100vh}
+.p-header{background:var(--navy-dk);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.3)}
+.p-logo{display:flex;align-items:center;gap:10px}
+.p-logo-badge{background:var(--navy-md);border-radius:6px;padding:6px 11px;position:relative;overflow:hidden}
+.p-logo-badge::after{content:'';position:absolute;top:0;right:9px;bottom:0;width:2px;background:rgba(255,255,255,0.18);transform:skewX(-8deg)}
+.p-logo-name{font-size:13px;font-weight:800;color:#fff;letter-spacing:0.5px}
+.p-logo-sub{font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase}
+.p-logo-co{font-size:13px;font-weight:500;color:var(--text-lt)}
+.p-logo-type{font-size:10px;color:var(--text-mu)}
+.p-right{display:flex;align-items:center;gap:10px}
+.p-user{background:rgba(255,255,255,0.1);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--text-lt);display:flex;align-items:center;gap:6px}
+.p-dot{width:7px;height:7px;border-radius:50%;background:#4caf50;flex-shrink:0}
+.p-role{font-size:9px;color:var(--text-mu)}
+.hdr-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.8);padding:6px 12px;border-radius:7px;cursor:pointer;font-size:11px;font-family:inherit;transition:all 0.2s}
+.hdr-btn:hover{background:rgba(255,255,255,0.2);color:#fff}
+.hdr-btn.gold{background:rgba(200,146,42,0.3);border-color:rgba(200,146,42,0.5);color:var(--gold-lt)}
+.p-nav{background:#0a1828;padding:0 24px;display:flex;gap:2px;border-bottom:2px solid var(--gold);overflow-x:auto}
+.nav-tab{padding:11px 15px;color:var(--text-mu);font-size:12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.2s;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit;border-radius:0;white-space:nowrap}
+.nav-tab:hover{color:var(--text-lt)}
+.nav-tab.active{color:#fff;border-bottom-color:var(--gold);font-weight:600}
+.p-body{flex:1;padding:22px 24px;max-width:1200px;width:100%;margin:0 auto}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-header h2{font-size:1.25rem;color:var(--navy)}
+.sec-desc{color:#888;font-size:13px;margin-bottom:20px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px}
+.stat-card{background:var(--white);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.stat-icon{font-size:1.8rem;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:10px}
+.stat-value{font-size:1.5rem;font-weight:700;color:var(--navy)}
+.stat-label{font-size:11px;color:#aaa;margin-top:1px}
+
+/* Division pills */
+.div-pill{display:inline-block;font-size:9px;font-weight:600;padding:2px 8px;border-radius:4px;letter-spacing:0.5px;text-transform:uppercase}
+.div-all{background:#ede7f6;color:#4527a0}
+.div-c{background:#e3f2fd;color:#1565c0}
+.div-m{background:#e8f5e9;color:#2e7d32}
+.div-e{background:#fff8e1;color:#9a6200}
+.div-mw{background:#fce4ec;color:#880e4f}
+.div-sub{background:#f3e5f5;color:#6a1b9a}
+.div-off{background:#e0f2f1;color:#00695c}
+
+/* Doc cards */
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:24px}
+.doc-card{background:var(--white);border:0.5px solid var(--border);border-left:4px solid var(--navy);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);transition:all 0.2s}
+.doc-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.doc-card-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.doc-icon{font-size:1.5rem;flex-shrink:0}
+.doc-title{font-weight:700;font-size:14px;color:var(--navy)}
+.doc-desc{color:#666;font-size:13px;line-height:1.5;margin-bottom:12px}
+.doc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-type{background:#fdf3e0;color:var(--gold)}
+.badge-required{background:#fde8ea;color:var(--danger)}
+.badge-optional{background:#e8f5e9;color:var(--success)}
+
+.ann-card{background:var(--white);border:0.5px solid var(--border);border-left:4px solid var(--gold);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.ann-title{font-weight:700;color:var(--navy);margin-bottom:5px;font-size:14px}
+.ann-body{color:#555;font-size:13px;line-height:1.5;margin-bottom:10px}
+.ann-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ann-date{color:#aaa;font-size:11px}
+
+.tr-card{background:var(--white);border:0.5px solid var(--border);border-left:4px solid var(--navy-lt);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);transition:all 0.2s}
+.tr-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.tr-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.tr-title{font-weight:700;color:var(--navy);font-size:14px}
+.tr-desc{color:#666;font-size:13px;line-height:1.5;margin-bottom:10px}
+.tr-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* Member table */
+.member-table{width:100%;border-collapse:collapse;background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.member-table th{background:var(--navy);color:#fff;padding:11px 14px;font-size:11px;font-weight:600;text-align:left;letter-spacing:0.5px;text-transform:uppercase}
+.member-table td{padding:11px 14px;font-size:13px;border-bottom:0.5px solid var(--border);vertical-align:middle}
+.member-table tr:last-child td{border-bottom:none}
+.member-table tr:hover td{background:#f9fbff}
+.member-table .actions{display:flex;gap:6px}
+.role-badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px}
+.role-admin{background:#fff3e0;color:#e65100}
+.role-employee{background:#e3f2fd;color:#1565c0}
+.role-sub{background:#f3e5f5;color:#6a1b9a}
+.status-active{color:var(--success);font-weight:600;font-size:12px}
+.status-inactive{color:#aaa;font-weight:600;font-size:12px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;text-decoration:none}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-md)}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-gold:hover{background:var(--gold-lt)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{opacity:0.85}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:#555}
+.btn-outline:hover{border-color:var(--navy-lt);color:var(--navy)}
+.btn-sm{padding:5px 10px;font-size:11px}
+
+/* Admin — only visible to admin role (body.is-admin) */
+/* Admin Mode toggle (body.is-admin.admin-mode) shows edit/delete on cards */
+.admin-actions{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);gap:8px}
+body.is-admin.admin-mode .admin-actions{display:flex}
+.admin-only{display:none!important}
+body.is-admin .admin-only{display:inline-flex!important}
+
+.ql-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:var(--white);border-radius:16px;padding:28px;width:100%;max-width:540px;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal h2{color:var(--navy);margin-bottom:18px;font-size:1.2rem}
+.modal .field-group label{color:#666;font-size:11px;letter-spacing:0.7px;text-transform:uppercase}
+.modal .field-group input,.modal .field-group select,.modal .field-group textarea{background:#fff;border:1.5px solid var(--border);color:#333;border-radius:7px;padding:10px 12px;font-size:13px;width:100%;outline:none;font-family:inherit}
+.modal .field-group input:focus,.modal .field-group select:focus,.modal .field-group textarea:focus{border-color:var(--navy-lt)}
+.modal .field-group textarea{resize:vertical;min-height:80px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.modal-note{background:#f0f4ff;border-left:3px solid var(--navy-lt);border-radius:6px;padding:10px 14px;font-size:12px;color:#444;margin-bottom:16px;line-height:1.5}
+
+/* Search */
+.search-bar{display:flex;gap:10px;margin-bottom:16px}
+.search-bar input{flex:1;padding:9px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;font-family:inherit}
+.search-bar input:focus{border-color:var(--navy-lt)}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 22px;border-radius:10px;background:var(--navy);color:#fff;font-size:13px;box-shadow:var(--shadow-lg);z-index:300;transform:translateY(100px);opacity:0;transition:all 0.3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{background:var(--danger)}
+
+.empty-state{text-align:center;padding:40px;color:#aaa}
+.empty-icon{font-size:2.5rem;margin-bottom:10px}
+
+@media(max-width:768px){
+  .p-header{padding:10px 14px}
+  .p-logo-co,.p-logo-type{display:none}
+  .p-nav{padding:0 10px}
+  .p-body{padding:14px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .doc-grid{grid-template-columns:1fr}
+  .p-user .p-role{display:none}
+  .member-table th:nth-child(3),.member-table td:nth-child(3){display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-logo">
+    <div class="logo-left">
+      <div class="logo-budal">BUDAL</div>
+      <div class="logo-est">ESTABLISHED 1979</div>
+    </div>
+    <div style="padding-left:2px">
+      <div class="logo-cg">CONSTRUCTION<br>GROUP</div>
+      <div class="logo-divs">CONSTRUCTION · MECHANICAL<br>ELECTRICAL · MILLWORK</div>
+    </div>
+  </div>
+  <div class="login-tagline">Employee &amp; Subcontractor Portal</div>
+  <div class="login-card">
+    <h2>Sign in to your account</h2>
+    <div class="l-tabs">
+      <button class="l-tab active" id="tab-employee">Employee</button>
+      <button class="l-tab" id="tab-sub">Subcontractor</button>
+    </div>
+    <p id="emp-note" class="l-note">Sign in with your <strong style="color:var(--text-lt)">@budal.com</strong> account or registered email.</p>
+    <p id="sub-note" class="l-note" style="display:none">Use the credentials provided by the Budal team. Contact <strong style="color:var(--text-lt)">info@budal.com</strong> for access.</p>
+    <div class="field-group"><label>Email</label><input type="email" id="login-email" placeholder="you@budal.com" autocomplete="username"/></div>
+    <div class="field-group"><label>Password</label><input type="password" id="login-pw" placeholder="••••••••" autocomplete="current-password"/></div>
+    <button class="login-btn" id="login-btn">Sign In</button>
+    <div class="login-err" id="login-err">Incorrect email or password. Please try again.</div>
+  </div>
+</div>
+
+<!-- PORTAL -->
+<div id="portal" style="display:flex;flex-direction:column;min-height:100vh;">
+  <header class="p-header">
+    <div class="p-logo">
+      <div class="p-logo-badge">
+        <div class="p-logo-name">BUDAL</div>
+        <div class="p-logo-sub">Est. 1979</div>
+      </div>
+      <div style="margin-left:2px">
+        <div class="p-logo-co">Construction Group</div>
+        <div class="p-logo-type" id="portal-label">Employee Portal</div>
+      </div>
+    </div>
+    <div class="p-right">
+      <div class="p-user"><div class="p-dot"></div><span id="user-name">User</span><span class="p-role" id="user-role">Employee</span></div>
+      <button class="hdr-btn admin-only" id="admin-toggle">Admin Mode</button>
+      <button class="hdr-btn" id="logout-btn">Sign Out</button>
+    </div>
+  </header>
+  <nav class="p-nav" id="main-nav">
+    <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
+    <button class="nav-tab" data-tab="policies">HR Policies</button>
+    <button class="nav-tab" data-tab="safety">Safety</button>
+    <button class="nav-tab" data-tab="forms">Forms</button>
+    <button class="nav-tab" data-tab="training">Training</button>
+    <button class="nav-tab" data-tab="announcements">Announcements</button>
+    <button class="nav-tab admin-only" data-tab="members">Members</button>
+  </nav>
+  <main class="p-body">
+
+    <!-- DASHBOARD -->
+    <div class="tab-pane active" id="pane-dashboard">
+      <h2 style="color:var(--navy);margin-bottom:20px">Welcome back, <span id="dash-name"></span></h2>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-value" id="st-members">—</div><div class="stat-label">Members</div></div></div>
+        <div class="stat-card"><div class="stat-icon">📄</div><div><div class="stat-value" id="st-policies">—</div><div class="stat-label">HR Policies</div></div></div>
+        <div class="stat-card"><div class="stat-icon">📋</div><div><div class="stat-value" id="st-forms">—</div><div class="stat-label">Forms</div></div></div>
+        <div class="stat-card"><div class="stat-icon">🎓</div><div><div class="stat-value" id="st-training">—</div><div class="stat-label">Training Modules</div></div></div>
+      </div>
+      <div class="sec-header"><h2>Latest Announcements</h2></div>
+      <div id="dash-anns"></div>
+      <div style="margin-top:20px">
+        <div class="sec-header" style="margin-bottom:10px"><h2>Quick Access</h2></div>
+        <div class="ql-row" id="quick-links"></div>
+      </div>
+    </div>
+
+    <!-- HR POLICIES -->
+    <div class="tab-pane" id="pane-policies">
+      <div class="sec-header">
+        <h2>HR Policies &amp; Company Documents</h2>
+        <button class="btn btn-gold btn-sm admin-only" data-add="policies">+ Add Policy</button>
+      </div>
+      <p class="sec-desc">Company policies, handbooks, and HR documentation. Contact Kim in HR with any questions.</p>
+      <div class="doc-grid" id="grid-policies"></div>
+    </div>
+
+    <!-- SAFETY -->
+    <div class="tab-pane" id="pane-safety">
+      <div class="sec-header">
+        <h2>Safety Documents &amp; Programs</h2>
+        <button class="btn btn-gold btn-sm admin-only" data-add="safety">+ Add Document</button>
+      </div>
+      <p class="sec-desc">Safety programs, procedures, and compliance documentation.</p>
+      <div class="doc-grid" id="grid-safety"></div>
+    </div>
+
+    <!-- FORMS -->
+    <div class="tab-pane" id="pane-forms">
+      <div class="sec-header">
+        <h2>Forms &amp; Templates</h2>
+        <button class="btn btn-gold btn-sm admin-only" data-add="forms">+ Add Form</button>
+      </div>
+      <p class="sec-desc">Downloadable forms, checklists, and report templates for daily operations.</p>
+      <div class="doc-grid" id="grid-forms"></div>
+    </div>
+
+    <!-- TRAINING -->
+    <div class="tab-pane" id="pane-training">
+      <div class="sec-header">
+        <h2>Training Modules</h2>
+        <button class="btn btn-gold btn-sm admin-only" data-add="training">+ Add Module</button>
+      </div>
+      <p class="sec-desc">Required and optional training modules. Complete all required training by the deadlines specified.</p>
+      <div class="doc-grid" id="grid-training"></div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div class="tab-pane" id="pane-announcements">
+      <div class="sec-header">
+        <h2>Announcements</h2>
+        <button class="btn btn-gold btn-sm admin-only" data-add="announcements">+ Add Announcement</button>
+      </div>
+      <div id="grid-announcements"></div>
+    </div>
+
+    <!-- MEMBERS (admin only) -->
+    <div class="tab-pane" id="pane-members">
+      <div class="sec-header">
+        <h2>Member Management</h2>
+        <button class="btn btn-gold btn-sm" id="add-member-btn">+ Add Member</button>
+      </div>
+      <p class="sec-desc">Add, edit, and remove portal members. Each member needs an email and password to log in.</p>
+      <div class="search-bar"><input type="text" id="member-search" placeholder="Search by name, email or division…"/></div>
+      <div style="overflow-x:auto">
+        <table class="member-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Division</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="member-tbody"></tbody>
+        </table>
+      </div>
+      <p style="font-size:11px;color:#aaa;margin-top:12px" id="member-count"></p>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h2 id="modal-title">Add Item</h2>
+    <div id="modal-note-area"></div>
+    <form id="modal-form"></form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+'use strict';
+
+// ═══════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════
+var CK = 'budal_content_v1';
+var MK = 'budal_members_v1';
+
+function loadContent() {
+  try { return JSON.parse(localStorage.getItem(CK)) || seedContent(); }
+  catch(e) { return seedContent(); }
+}
+function saveContent(d) { localStorage.setItem(CK, JSON.stringify(d)); }
+function loadMembers() {
+  try { return JSON.parse(localStorage.getItem(MK)) || seedMembers(); }
+  catch(e) { return seedMembers(); }
+}
+function saveMembers(m) { localStorage.setItem(MK, JSON.stringify(m)); }
+
+function seedMembers() {
+  var m = [
+    {id:'m1',name:'Kim',email:'admin@budal.com',pw:'budal2024',role:'admin',division:'Office / Admin',status:'active'},
+    {id:'m2',name:'Todd McPeek',email:'todd@budal.com',pw:'budal2024',role:'employee',division:'Construction',status:'active'},
+    {id:'m3',name:'Dallas McPeek',email:'dallas@budal.com',pw:'budal2024',role:'employee',division:'Construction',status:'active'},
+    {id:'m4',name:'Peter Anderson',email:'peter@budal.com',pw:'budal2024',role:'employee',division:'Construction',status:'active'},
+    {id:'m5',name:'Brian Pladsbjerg',email:'brian@budal.com',pw:'budal2024',role:'employee',division:'Electrical',status:'active'},
+    {id:'m6',name:'Subcontractor',email:'sub@example.com',pw:'sub2024',role:'sub',division:'—',status:'active'},
+  ];
+  saveMembers(m); return m;
+}
+
+function seedContent() {
+  var d = {
+    policies:[
+      {id:'p1',icon:'📋',title:'Employee Handbook 2024',description:'Company policies, expectations, and benefits overview for all Budal Construction Group employees.',division:'All Divisions',fileType:'PDF',url:'',order:1},
+      {id:'p2',icon:'💼',title:'Benefits Overview',description:'Health, dental, and additional benefits available to full-time Budal employees.',division:'All Divisions',fileType:'PDF',url:'',order:2},
+      {id:'p3',icon:'📝',title:'Code of Conduct',description:'Workplace conduct standards and expectations for all staff and subcontractors.',division:'All Divisions',fileType:'PDF',url:'',order:3},
+    ],
+    safety:[
+      {id:'s1',icon:'🛡️',title:'Safety Policy Manual',description:'Comprehensive safety policies and procedures for all Budal job sites.',division:'All Divisions',fileType:'PDF',url:'',order:1},
+      {id:'s2',icon:'⚠️',title:'Incident Report Form',description:'Use this form to report any workplace incidents, near misses, or injuries immediately.',division:'All Divisions',fileType:'Word',url:'',order:2},
+      {id:'s3',icon:'🔌',title:'Electrical Safety Program',description:'Electrical division safety requirements, lockout/tagout procedures, and compliance standards.',division:'Electrical',fileType:'PDF',url:'',order:3},
+    ],
+    forms:[
+      {id:'f1',icon:'🏗️',title:'Site Inspection Checklist',description:'Daily site inspection checklist for supervisors. Complete before work begins each day.',division:'Construction',fileType:'Word',url:'',order:1},
+      {id:'f2',icon:'📊',title:'Daily Progress Report',description:'Track daily progress, hours, and materials. Submit to your project lead each Friday.',division:'Construction',fileType:'Excel',url:'',order:2},
+      {id:'f3',icon:'🔧',title:'Mechanical Work Order',description:'Standard work order form for the Mechanical division.',division:'Mechanical',fileType:'Word',url:'',order:3},
+      {id:'f4',icon:'🪵',title:'Millwork Specs Template',description:'Standard millwork specification sheet for custom projects.',division:'Millwork',fileType:'Word',url:'',order:4},
+    ],
+    training:[
+      {id:'t1',icon:'🦺',title:'Site Safety Fundamentals',description:'Required safety orientation for all new employees and subcontractors before site access.',division:'All Divisions',duration:'45 min',required:true,url:'',order:1},
+      {id:'t2',icon:'🔥',title:'Fire Safety & Evacuation',description:'Fire prevention, extinguisher use, and evacuation procedures for all Budal sites.',division:'All Divisions',duration:'30 min',required:true,url:'',order:2},
+      {id:'t3',icon:'🏗️',title:'Scaffold & Elevated Work Safety',description:'Working at heights, scaffold inspection, and fall protection. Due April 30.',division:'Construction',duration:'60 min',required:true,url:'',order:3},
+      {id:'t4',icon:'🧰',title:'Tool & Equipment Handling',description:'Proper use, inspection, and storage of tools and equipment on site.',division:'All Divisions',duration:'40 min',required:false,url:'',order:4},
+    ],
+    announcements:[
+      {id:'a1',title:'Safety Training Renewal — Due April 30',description:'All field staff must complete the updated Scaffold & Elevated Work Safety module before April 30. Certificates will be issued upon completion.',date:'March 28, 2024',division:'All Divisions',priority:'high',order:1},
+      {id:'a2',title:'Welcome to the Budal Employee Portal',description:'We\'ve launched a central hub for all your documents, training, and company updates. Contact Kim at kim@budal.com if you need any help.',date:'February 10, 2024',division:'All Divisions',priority:'normal',order:2},
+    ],
+  };
+  saveContent(d); return d;
+}
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+var currentUser = null;
+var adminMode   = false;
+var store       = loadContent();
+var members     = loadMembers();
+var editCat     = null;
+var editId      = null;
+var editMemberId = null;
+
+// ═══════════════════════════════════
+// AUTH
+// ═══════════════════════════════════
+function doLogin() {
+  var email = document.getElementById('login-email').value.trim().toLowerCase();
+  var pw    = document.getElementById('login-pw').value;
+  members   = loadMembers();
+  var member = null;
+  for (var i = 0; i < members.length; i++) {
+    if (members[i].email === email && members[i].pw === pw && members[i].status === 'active') {
+      member = members[i]; break;
+    }
+  }
+  if (member) {
+    currentUser = member;
+    sessionStorage.setItem('budalUser', JSON.stringify(currentUser));
+    document.getElementById('login-err').style.display = 'none';
+    showPortal();
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+  }
+}
+
+function doLogout() {
+  currentUser = null; adminMode = false;
+  sessionStorage.removeItem('budalUser');
+  document.getElementById('portal').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-pw').value = '';
+  document.body.classList.remove('admin-mode', 'is-admin');
+  document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelector('.nav-tab').classList.add('active');
+  document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('pane-dashboard').classList.add('active');
+}
+
+function setLoginType(type) {
+  document.getElementById('tab-employee').classList.toggle('active', type === 'employee');
+  document.getElementById('tab-sub').classList.toggle('active', type === 'sub');
+  document.getElementById('emp-note').style.display = type === 'employee' ? 'block' : 'none';
+  document.getElementById('sub-note').style.display = type === 'sub'      ? 'block' : 'none';
+  document.getElementById('login-email').placeholder = type === 'employee' ? 'you@budal.com' : 'your@email.com';
+}
+
+// Restore session
+(function(){
+  var s = sessionStorage.getItem('budalUser');
+  if (s) {
+    try {
+      var saved = JSON.parse(s);
+      members = loadMembers();
+      var fresh = null;
+      for (var i = 0; i < members.length; i++) {
+        if (members[i].id === saved.id && members[i].status === 'active') { fresh = members[i]; break; }
+      }
+      if (fresh) { currentUser = fresh; showPortal(); }
+      else { sessionStorage.removeItem('budalUser'); }
+    } catch(e) { sessionStorage.removeItem('budalUser'); }
+  }
+})();
+
+function showPortal() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('portal').style.display = 'flex';
+  document.getElementById('user-name').textContent = currentUser.name;
+  document.getElementById('user-role').textContent = currentUser.role === 'admin' ? 'Administrator' : currentUser.role === 'sub' ? 'Subcontractor' : 'Employee';
+  document.getElementById('dash-name').textContent = currentUser.name.split(' ')[0];
+  document.getElementById('portal-label').textContent = currentUser.role === 'sub' ? 'Subcontractor Portal' : 'Employee Portal';
+
+  // Only admins get is-admin class — this is what unlocks ALL admin UI
+  document.body.classList.remove('is-admin');
+  if (currentUser.role === 'admin') {
+    document.body.classList.add('is-admin');
+  }
+
+  // Build quick links
+  var ql = document.getElementById('quick-links');
+  ql.innerHTML = '';
+  var links = [
+    {tab:'policies',label:'HR Policies',cls:'btn-primary'},
+    {tab:'safety',label:'Safety Docs',cls:'btn-primary'},
+    {tab:'forms',label:'Forms',cls:'btn-primary'},
+    {tab:'training',label:'Training',cls:'btn-primary'},
+    {tab:'announcements',label:'Announcements',cls:'btn-outline'},
+  ];
+  links.forEach(function(l) {
+    var b = document.createElement('button');
+    b.className = 'btn ' + l.cls;
+    b.textContent = l.label;
+    b.setAttribute('data-tab', l.tab);
+    b.addEventListener('click', function() {
+      var navBtn = document.querySelector('.nav-tab[data-tab="' + l.tab + '"]');
+      showTab(l.tab, navBtn);
+    });
+    ql.appendChild(b);
+  });
+
+  renderAll();
+}
+
+function toggleAdmin() {
+  adminMode = !adminMode;
+  document.body.classList.toggle('admin-mode', adminMode);
+  var btn = document.getElementById('admin-toggle');
+  btn.textContent = adminMode ? 'Exit Admin' : 'Admin Mode';
+  btn.classList.toggle('gold', adminMode);
+}
+
+// ═══════════════════════════════════
+// NAV
+// ═══════════════════════════════════
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+  var pane = document.getElementById('pane-' + name);
+  if (pane) pane.classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'members') renderMembers();
+}
+
+// ═══════════════════════════════════
+// RENDER
+// ═══════════════════════════════════
+function renderAll() {
+  store   = loadContent();
+  members = loadMembers();
+  document.getElementById('st-members').textContent  = members.filter(function(m){ return m.status==='active'; }).length;
+  document.getElementById('st-policies').textContent = (store.policies||[]).length;
+  document.getElementById('st-forms').textContent    = (store.forms||[]).length;
+  document.getElementById('st-training').textContent = (store.training||[]).length;
+  renderDocs('policies','grid-policies');
+  renderDocs('safety','grid-safety');
+  renderDocs('forms','grid-forms');
+  renderTraining();
+  renderAnns('grid-announcements', false);
+  renderAnns('dash-anns', true);
+}
+
+function dc(div) {
+  if (!div) return 'div-all';
+  var d = div.toLowerCase();
+  if (d.indexOf('construct') >= 0) return 'div-c';
+  if (d.indexOf('mechanic')  >= 0) return 'div-m';
+  if (d.indexOf('electric')  >= 0) return 'div-e';
+  if (d.indexOf('millwork')  >= 0) return 'div-mw';
+  if (d.indexOf('sub')       >= 0) return 'div-sub';
+  if (d.indexOf('office')    >= 0) return 'div-off';
+  return 'div-all';
+}
+
+function renderDocs(cat, cid) {
+  var items = (store[cat]||[]).slice().sort(function(a,b){ return (a.order||99)-(b.order||99); });
+  var el = document.getElementById(cid);
+  if (!items.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">📂</div><p>No items yet.</p></div>'; return; }
+  el.innerHTML = items.map(function(item) {
+    return '<div class="doc-card">' +
+      '<div class="doc-card-header"><span class="doc-icon">' + esc(item.icon||'📄') + '</span>' +
+      '<div><div class="doc-title">' + esc(item.title) + '</div></div></div>' +
+      '<div class="doc-desc">' + esc(item.description||'') + '</div>' +
+      '<div class="doc-meta">' +
+        (item.division ? '<span class="div-pill ' + dc(item.division) + '">' + esc(item.division) + '</span>' : '') +
+        (item.fileType ? '<span class="badge badge-type">' + esc(item.fileType) + '</span>' : '') +
+        (item.url ? '<a href="' + esc(item.url) + '" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none">View / Download</a>' : '') +
+      '</div>' +
+      '<div class="admin-actions">' +
+        '<button class="btn btn-outline btn-sm" data-edit-cat="' + cat + '" data-edit-id="' + item.id + '">Edit</button>' +
+        '<button class="btn btn-danger btn-sm" data-del-cat="' + cat + '" data-del-id="' + item.id + '">Delete</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function renderTraining() {
+  var items = (store.training||[]).slice().sort(function(a,b){ return (a.order||99)-(b.order||99); });
+  var el = document.getElementById('grid-training');
+  if (!items.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">🎓</div><p>No training modules yet.</p></div>'; return; }
+  el.innerHTML = items.map(function(item) {
+    return '<div class="tr-card">' +
+      '<div class="tr-header"><span class="doc-icon">' + esc(item.icon||'🎓') + '</span>' +
+      '<div><div class="tr-title">' + esc(item.title) + '</div></div></div>' +
+      '<div class="tr-desc">' + esc(item.description||'') + '</div>' +
+      '<div class="tr-meta">' +
+        (item.division ? '<span class="div-pill ' + dc(item.division) + '">' + esc(item.division) + '</span>' : '') +
+        (item.duration ? '<span class="badge badge-type">' + esc(item.duration) + '</span>' : '') +
+        (item.required ? '<span class="badge badge-required">Required</span>' : '<span class="badge badge-optional">Optional</span>') +
+        (item.url ? '<a href="' + esc(item.url) + '" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;margin-left:4px">Start Training</a>' : '') +
+      '</div>' +
+      '<div class="admin-actions">' +
+        '<button class="btn btn-outline btn-sm" data-edit-cat="training" data-edit-id="' + item.id + '">Edit</button>' +
+        '<button class="btn btn-danger btn-sm" data-del-cat="training" data-del-id="' + item.id + '">Delete</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function renderAnns(cid, dash) {
+  var items = (store.announcements||[]).slice().sort(function(a,b){ return (a.order||99)-(b.order||99); });
+  if (dash) items = items.slice(0, 3);
+  var el = document.getElementById(cid);
+  if (!items.length) { el.innerHTML = '<p style="color:#aaa">No announcements yet.</p>'; return; }
+  el.innerHTML = items.map(function(item) {
+    return '<div class="ann-card">' +
+      '<div class="ann-title">' + esc(item.title) + '</div>' +
+      '<div class="ann-body">' + esc(item.description||'') + '</div>' +
+      '<div class="ann-meta">' +
+        (item.date ? '<span class="ann-date">' + esc(item.date) + '</span>' : '') +
+        (item.division ? '<span class="div-pill ' + dc(item.division) + '">' + esc(item.division) + '</span>' : '') +
+        (item.priority === 'high' ? '<span class="badge badge-required">High Priority</span>' : '') +
+      '</div>' +
+      (!dash ? '<div class="admin-actions">' +
+        '<button class="btn btn-outline btn-sm" data-edit-cat="announcements" data-edit-id="' + item.id + '">Edit</button>' +
+        '<button class="btn btn-danger btn-sm" data-del-cat="announcements" data-del-id="' + item.id + '">Delete</button>' +
+      '</div>' : '') +
+      '</div>';
+  }).join('');
+}
+
+// ═══════════════════════════════════
+// MEMBER MANAGEMENT
+// ═══════════════════════════════════
+function renderMembers() {
+  members = loadMembers();
+  var q = (document.getElementById('member-search').value || '').toLowerCase();
+  var filtered = members.filter(function(m) {
+    return m.name.toLowerCase().indexOf(q) >= 0 ||
+           m.email.toLowerCase().indexOf(q) >= 0 ||
+           (m.division||'').toLowerCase().indexOf(q) >= 0 ||
+           m.role.toLowerCase().indexOf(q) >= 0;
+  });
+  var tbody = document.getElementById('member-tbody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:30px">No members found.</td></tr>';
+    document.getElementById('member-count').textContent = '';
+    return;
+  }
+  tbody.innerHTML = filtered.map(function(m) {
+    var roleCls = m.role==='admin' ? 'role-admin' : m.role==='sub' ? 'role-sub' : 'role-employee';
+    var roleLabel = m.role==='admin' ? 'Admin' : m.role==='sub' ? 'Subcontractor' : 'Employee';
+    var isMe = currentUser && m.id === currentUser.id;
+    return '<tr>' +
+      '<td><strong>' + esc(m.name) + '</strong>' + (isMe ? ' <span style="font-size:10px;color:#aaa">(you)</span>' : '') + '</td>' +
+      '<td style="color:#555">' + esc(m.email) + '</td>' +
+      '<td><span class="div-pill ' + dc(m.division||'') + '">' + esc(m.division||'—') + '</span></td>' +
+      '<td><span class="badge role-badge ' + roleCls + '">' + roleLabel + '</span></td>' +
+      '<td><span class="' + (m.status==='active'?'status-active':'status-inactive') + '">' + (m.status==='active'?'● Active':'○ Inactive') + '</span></td>' +
+      '<td><div class="actions">' +
+        '<button class="btn btn-outline btn-sm" data-edit-member="' + m.id + '">Edit</button>' +
+        (!isMe ? '<button class="btn btn-danger btn-sm" data-del-member="' + m.id + '">Remove</button>' : '') +
+      '</div></td>' +
+      '</tr>';
+  }).join('');
+  var active = members.filter(function(m){ return m.status==='active'; }).length;
+  document.getElementById('member-count').textContent = filtered.length + ' member' + (filtered.length!==1?'s':'') + ' shown · ' + active + ' active total';
+}
+
+function openAddMember() {
+  editMemberId = null;
+  document.getElementById('modal-title').textContent = 'Add New Member';
+  document.getElementById('modal-note-area').innerHTML = '<div class="modal-note">The member will use their email and the password you set here to log into the portal.</div>';
+  buildMemberForm({});
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function openEditMember(id) {
+  editMemberId = id;
+  members = loadMembers();
+  var m = null;
+  for (var i = 0; i < members.length; i++) { if (members[i].id === id) { m = members[i]; break; } }
+  if (!m) return;
+  document.getElementById('modal-title').textContent = 'Edit Member';
+  document.getElementById('modal-note-area').innerHTML = '<div class="modal-note">Leave the password field blank to keep the current password unchanged.</div>';
+  buildMemberForm(m);
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function buildMemberForm(data) {
+  var divOptions = ['Construction','Mechanical','Electrical','Millwork','Office / Admin','—'];
+  var divOpts = divOptions.map(function(o){ return '<option value="' + o + '"' + ((data.division||'—')===o?' selected':'') + '>' + o + '</option>'; }).join('');
+  document.getElementById('modal-form').innerHTML =
+    '<div class="field-group"><label>Full Name *</label><input type="text" name="name" value="' + esc(data.name||'') + '" required placeholder="e.g. John Smith"></div>' +
+    '<div class="field-group"><label>Email Address *</label><input type="email" name="email" value="' + esc(data.email||'') + '" required placeholder="e.g. john@budal.com"></div>' +
+    '<div class="field-group"><label>Password ' + (editMemberId ? '(leave blank to keep current)' : '*') + '</label><input type="password" name="pw" ' + (editMemberId?'':'required') + ' placeholder="Set a portal password" autocomplete="new-password"></div>' +
+    '<div class="field-group"><label>Division</label><select name="division">' + divOpts + '</select></div>' +
+    '<div class="field-group"><label>Role *</label><select name="role">' +
+      '<option value="employee"' + ((data.role||'employee')==='employee'?' selected':'') + '>Employee</option>' +
+      '<option value="sub"' + (data.role==='sub'?' selected':'') + '>Subcontractor</option>' +
+      '<option value="admin"' + (data.role==='admin'?' selected':'') + '>Admin</option>' +
+    '</select></div>' +
+    '<div class="field-group"><label>Status</label><select name="status">' +
+      '<option value="active"' + ((data.status||'active')==='active'?' selected':'') + '>Active</option>' +
+      '<option value="inactive"' + (data.status==='inactive'?' selected':'') + '>Inactive (cannot log in)</option>' +
+    '</select></div>' +
+    '<div class="modal-actions"><button type="button" class="btn btn-outline" id="modal-cancel">Cancel</button><button type="submit" class="btn btn-primary">' + (editMemberId?'Save Changes':'Add Member') + '</button></div>';
+  document.getElementById('modal-form').onsubmit = submitMemberForm;
+  document.getElementById('modal-cancel').addEventListener('click', closeModal);
+}
+
+function submitMemberForm(e) {
+  e.preventDefault();
+  var form = e.target;
+  var name     = form.elements.name.value.trim();
+  var email    = form.elements.email.value.trim().toLowerCase();
+  var pw       = form.elements.pw.value;
+  var division = form.elements.division.value;
+  var role     = form.elements.role.value;
+  var status   = form.elements.status.value;
+  members = loadMembers();
+  var dupe = members.filter(function(m){ return m.email===email && m.id!==editMemberId; });
+  if (dupe.length) { showToast('That email is already in use.', true); return; }
+  if (editMemberId) {
+    for (var i = 0; i < members.length; i++) {
+      if (members[i].id === editMemberId) {
+        members[i].name = name; members[i].email = email;
+        members[i].division = division; members[i].role = role; members[i].status = status;
+        if (pw) members[i].pw = pw;
+        break;
+      }
+    }
+    showToast('Member updated');
+  } else {
+    if (!pw) { showToast('Please set a password.', true); return; }
+    members.push({id:'m'+Date.now(),name:name,email:email,pw:pw,division:division,role:role,status:status});
+    showToast('Member added');
+  }
+  saveMembers(members);
+  closeModal();
+  renderMembers();
+  document.getElementById('st-members').textContent = members.filter(function(m){ return m.status==='active'; }).length;
+}
+
+function deleteMember(id) {
+  if (!confirm('Remove this member? They will no longer be able to log in.')) return;
+  members = loadMembers();
+  members = members.filter(function(m){ return m.id !== id; });
+  saveMembers(members);
+  showToast('Member removed');
+  renderMembers();
+  document.getElementById('st-members').textContent = members.filter(function(m){ return m.status==='active'; }).length;
+}
+
+// ═══════════════════════════════════
+// CONTENT CRUD
+// ═══════════════════════════════════
+var FIELDS = {
+  policies:[
+    {key:'title',label:'Title',type:'text',required:true},
+    {key:'description',label:'Description',type:'textarea',required:true},
+    {key:'icon',label:'Icon (emoji)',type:'text',placeholder:'📘'},
+    {key:'fileType',label:'File Type',type:'text',placeholder:'PDF'},
+    {key:'division',label:'Division',type:'select',options:['All Divisions','Construction','Mechanical','Electrical','Millwork','Office Staff']},
+    {key:'url',label:'Document Link (paste URL from Drive, Box etc)',type:'url',placeholder:'https://...'},
+    {key:'order',label:'Display Order (1, 2, 3…)',type:'number',placeholder:'1'},
+  ],
+  safety:[
+    {key:'title',label:'Title',type:'text',required:true},
+    {key:'description',label:'Description',type:'textarea',required:true},
+    {key:'icon',label:'Icon (emoji)',type:'text',placeholder:'🦺'},
+    {key:'fileType',label:'File Type',type:'text',placeholder:'PDF'},
+    {key:'division',label:'Division',type:'select',options:['All Divisions','Construction','Mechanical','Electrical','Millwork']},
+    {key:'url',label:'Document Link',type:'url',placeholder:'https://...'},
+    {key:'order',label:'Display Order',type:'number',placeholder:'1'},
+  ],
+  forms:[
+    {key:'title',label:'Title',type:'text',required:true},
+    {key:'description',label:'Description',type:'textarea',required:true},
+    {key:'icon',label:'Icon (emoji)',type:'text',placeholder:'📋'},
+    {key:'fileType',label:'File Type',type:'text',placeholder:'Word'},
+    {key:'division',label:'Division',type:'select',options:['All Divisions','Construction','Mechanical','Electrical','Millwork']},
+    {key:'url',label:'Form Link',type:'url',placeholder:'https://...'},
+    {key:'order',label:'Display Order',type:'number',placeholder:'1'},
+  ],
+  training:[
+    {key:'title',label:'Title',type:'text',required:true},
+    {key:'description',label:'Description',type:'textarea',required:true},
+    {key:'icon',label:'Icon (emoji)',type:'text',placeholder:'🎓'},
+    {key:'duration',label:'Duration',type:'text',placeholder:'45 min'},
+    {key:'required',label:'Required?',type:'select',options:['Yes','No']},
+    {key:'division',label:'Division',type:'select',options:['All Divisions','Construction','Mechanical','Electrical','Millwork']},
+    {key:'url',label:'Training Link',type:'url',placeholder:'https://...'},
+    {key:'order',label:'Display Order',type:'number',placeholder:'1'},
+  ],
+  announcements:[
+    {key:'title',label:'Title',type:'text',required:true},
+    {key:'description',label:'Message',type:'textarea',required:true},
+    {key:'date',label:'Date (e.g. April 2, 2024)',type:'text',placeholder:'April 2, 2024'},
+    {key:'division',label:'Division',type:'select',options:['All Divisions','Construction','Mechanical','Electrical','Millwork','Subcontractors']},
+    {key:'priority',label:'Priority',type:'select',options:['normal','high']},
+    {key:'order',label:'Display Order',type:'number',placeholder:'1'},
+  ],
+};
+var NAMES = {policies:'Policy',safety:'Safety Document',forms:'Form',training:'Training Module',announcements:'Announcement'};
+
+function openAdd(cat) {
+  editCat = cat; editId = null;
+  document.getElementById('modal-title').textContent = 'Add ' + (NAMES[cat]||'Item');
+  document.getElementById('modal-note-area').innerHTML = '';
+  buildContentForm(cat, {});
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function openEdit(cat, id) {
+  editCat = cat; editId = id;
+  store = loadContent();
+  var item = null;
+  var list = store[cat]||[];
+  for (var i = 0; i < list.length; i++) { if (list[i].id === id) { item = list[i]; break; } }
+  if (!item) return;
+  document.getElementById('modal-title').textContent = 'Edit ' + (NAMES[cat]||'Item');
+  document.getElementById('modal-note-area').innerHTML = '';
+  buildContentForm(cat, item);
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function buildContentForm(cat, data) {
+  var fields = FIELDS[cat]||[];
+  var html = fields.map(function(f) {
+    var val = data[f.key] !== undefined ? data[f.key] : '';
+    if (f.key === 'required') val = (val===true||val==='Yes') ? 'Yes' : 'No';
+    if (f.type === 'textarea') {
+      return '<div class="field-group"><label>' + f.label + '</label><textarea name="' + f.key + '" ' + (f.required?'required':'') + ' placeholder="' + (f.placeholder||'') + '">' + esc(String(val)) + '</textarea></div>';
+    } else if (f.type === 'select') {
+      var opts = f.options.map(function(o){ return '<option value="' + o + '"' + (String(val)===o?' selected':'') + '>' + o + '</option>'; }).join('');
+      return '<div class="field-group"><label>' + f.label + '</label><select name="' + f.key + '">' + opts + '</select></div>';
+    } else {
+      return '<div class="field-group"><label>' + f.label + '</label><input type="' + f.type + '" name="' + f.key + '" value="' + esc(String(val)) + '" ' + (f.required?'required':'') + ' placeholder="' + (f.placeholder||'') + '"></div>';
+    }
+  }).join('');
+  html += '<div class="modal-actions"><button type="button" class="btn btn-outline" id="modal-cancel">Cancel</button><button type="submit" class="btn btn-primary">' + (editId?'Save Changes':'Add Item') + '</button></div>';
+  document.getElementById('modal-form').innerHTML = html;
+  document.getElementById('modal-form').onsubmit = submitContentForm;
+  document.getElementById('modal-cancel').addEventListener('click', closeModal);
+}
+
+function submitContentForm(e) {
+  e.preventDefault();
+  var form   = e.target;
+  var fields = FIELDS[editCat]||[];
+  var data   = {};
+  fields.forEach(function(f) {
+    var val = form.elements[f.key] ? form.elements[f.key].value : '';
+    if (f.key === 'required') val = val === 'Yes';
+    if (f.key === 'order' && val) val = parseInt(val, 10);
+    data[f.key] = val;
+  });
+  store = loadContent();
+  if (editId) {
+    var list = store[editCat]||[];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === editId) { store[editCat][i] = Object.assign({}, list[i], data); break; }
+    }
+    showToast('Saved successfully');
+  } else {
+    data.id = editCat[0] + Date.now();
+    if (!store[editCat]) store[editCat] = [];
+    store[editCat].push(data);
+    showToast('Added successfully');
+  }
+  saveContent(store);
+  closeModal();
+  renderAll();
+}
+
+function delItem(cat, id) {
+  if (!confirm('Delete this item? This cannot be undone.')) return;
+  store = loadContent();
+  store[cat] = (store[cat]||[]).filter(function(i){ return i.id !== id; });
+  saveContent(store);
+  showToast('Deleted');
+  renderAll();
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+  editCat = null; editId = null; editMemberId = null;
+  document.getElementById('modal-note-area').innerHTML = '';
+}
+
+// ═══════════════════════════════════
+// UTILS
+// ═══════════════════════════════════
+function esc(s) {
+  var d = document.createElement('div');
+  d.textContent = String(s);
+  return d.innerHTML;
+}
+function showToast(msg, isError) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  setTimeout(function(){ t.classList.add('show'); }, 10);
+  setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+
+// ═══════════════════════════════════
+// EVENT LISTENERS (no inline onclick)
+// ═══════════════════════════════════
+document.getElementById('login-btn').addEventListener('click', doLogin);
+document.getElementById('login-pw').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+document.getElementById('login-email').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('login-pw').focus(); });
+document.getElementById('tab-employee').addEventListener('click', function(){ setLoginType('employee'); });
+document.getElementById('tab-sub').addEventListener('click', function(){ setLoginType('sub'); });
+document.getElementById('logout-btn').addEventListener('click', doLogout);
+document.getElementById('admin-toggle').addEventListener('click', toggleAdmin);
+document.getElementById('add-member-btn').addEventListener('click', openAddMember);
+document.getElementById('member-search').addEventListener('input', renderMembers);
+
+// Nav tabs
+document.getElementById('main-nav').addEventListener('click', function(e) {
+  var btn = e.target.closest('.nav-tab');
+  if (!btn) return;
+  var tab = btn.getAttribute('data-tab');
+  if (tab) showTab(tab, btn);
+});
+
+// Modal overlay click to close
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Escape key closes modal
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeModal(); });
+
+// Add buttons (HR, Safety, Forms etc)
+document.querySelectorAll('[data-add]').forEach(function(btn) {
+  btn.addEventListener('click', function(){ openAdd(btn.getAttribute('data-add')); });
+});
+
+// Delegated edit/delete for content cards and member rows
+document.querySelector('.p-body').addEventListener('click', function(e) {
+  var btn = e.target.closest('button');
+  if (!btn) return;
+  var editCatAttr = btn.getAttribute('data-edit-cat');
+  var editIdAttr  = btn.getAttribute('data-edit-id');
+  var delCatAttr  = btn.getAttribute('data-del-cat');
+  var delIdAttr   = btn.getAttribute('data-del-id');
+  var editMember  = btn.getAttribute('data-edit-member');
+  var delMember   = btn.getAttribute('data-del-member');
+  if (editCatAttr && editIdAttr) openEdit(editCatAttr, editIdAttr);
+  if (delCatAttr  && delIdAttr)  delItem(delCatAttr, delIdAttr);
+  if (editMember)  openEditMember(editMember);
+  if (delMember)   deleteMember(delMember);
+});
+
+})(); // end IIFE
+</script>
+</body>
+</html>
